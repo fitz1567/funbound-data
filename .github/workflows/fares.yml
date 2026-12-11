@@ -9,9 +9,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write          # the monthly check-in commit
-  pages: write
-  id-token: write
+  contents: write          # the monthly check-in commit (build job); deploy sets its own, below
 concurrency:
   group: fares
   cancel-in-progress: false
@@ -81,6 +79,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:           # only the deploy job can publish Pages
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
